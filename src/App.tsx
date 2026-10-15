@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -11,9 +11,13 @@ import { useI18n } from "./lib/i18n";
 import { CUSTOM_CODE_EVENT, injectCustomCode } from "./lib/inject";
 import { useTheme } from "./lib/theme";
 import Home from "./pages/Home";
-import NodeMapPage from "./pages/NodeMap";
-import ServerDetail from "./pages/ServerDetail";
-import Services from "./pages/Services";
+
+// 路由级代码分割:详情页(Recharts ~380KB)、节点分布页(world-dots ~49KB)、
+// 服务页按需加载,首屏只保留 Home。chunk 名为稳定的 assets/[name].js,
+// 与 vite.config 中为绕过 Nezha 304 bug 而设的固定文件名策略兼容。
+const NodeMapPage = lazy(() => import("./pages/NodeMap"));
+const ServerDetail = lazy(() => import("./pages/ServerDetail"));
+const Services = lazy(() => import("./pages/Services"));
 
 /** 自定义代码注入完成后翻转,驱动依赖 window.* 变量的组件刷新 */
 export function useCustomCodeReady() {
@@ -94,12 +98,21 @@ export default function App() {
         className="fade-up mx-auto w-full max-w-screen-xl flex-1 px-4 pb-12 sm:px-6"
       >
         <ErrorBoundary>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/server/:id" element={<ServerDetail />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/map" element={<NodeMapPage />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className="flex flex-col gap-3 pt-5">
+                <div className="card h-28 animate-pulse" />
+                <div className="card h-44 animate-pulse" />
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/server/:id" element={<ServerDetail />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/map" element={<NodeMapPage />} />
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
       <Footer version={setting?.data?.version} />

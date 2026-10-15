@@ -1,8 +1,11 @@
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/500.css";
-@import "@fontsource/geist-sans/600.css";
-@import "@fontsource/geist-mono/400.css";
-@import "@fontsource/geist-mono/500.css";
+/* 仅引入 latin 子集。本主题面向中文用户,西文回退走系统字体栈,
+   geist-mono 默认的 cyrillic / vietnamese / symbols2 等子集用不到,
+   全量引入会额外产出 12 个字体文件(约 78KB)与多余 @font-face */
+@import "@fontsource/geist-sans/latin-400.css";
+@import "@fontsource/geist-sans/latin-500.css";
+@import "@fontsource/geist-sans/latin-600.css";
+@import "@fontsource/geist-mono/latin-400.css";
+@import "@fontsource/geist-mono/latin-500.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
