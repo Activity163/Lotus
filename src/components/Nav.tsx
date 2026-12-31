@@ -52,7 +52,7 @@ export function Nav({ siteName }: { siteName: string }) {
   return (
     <header className="sticky top-0 z-40 pt-3">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6">
-        <div className="flex h-14 items-center gap-2 rounded-card border border-line bg-bg/75 px-3 opacity-55 shadow-xs backdrop-blur-xl transition-opacity duration-200 hover:opacity-100 sm:px-4">
+        <div className="liquid-glass liquid-pill flex h-14 items-center gap-2 px-3 sm:px-4">
           <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
             <LotusMark className="size-6 shrink-0 text-accent" />
             <div className="flex min-w-0 items-baseline gap-2">

@@ -251,7 +251,10 @@ export default function Home() {
           {Array.from({ length: 8 }, (_, i) => (
             <div
               key={i}
-              className={cn("card animate-pulse", viewMode === "card" ? "h-[200px]" : "h-[54px]")}
+              className={cn(
+                "liquid-glass liquid-card liquid-skeleton animate-pulse",
+                viewMode === "card" ? "h-[200px]" : "h-[54px]",
+              )}
               style={{ animationDelay: `${i * 80}ms` }}
             />
           ))}

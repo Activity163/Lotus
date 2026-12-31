@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
+import { LiquidGlassFilter } from "./components/LiquidGlassFilter";
 import { Nav } from "./components/Nav";
 import { fetchSetting } from "./lib/api";
 import { useHealthFavicon } from "./lib/favicon";
@@ -90,12 +91,18 @@ export default function App() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <div className="ambient" aria-hidden />
+      <LiquidGlassFilter />
+      <div className="ambient" aria-hidden>
+        <span className="ambient-orb ambient-orb-a" />
+        <span className="ambient-orb ambient-orb-b" />
+        <span className="ambient-orb ambient-orb-c" />
+        <span className="ambient-orb ambient-orb-d" />
+      </div>
       <Nav siteName={siteName} />
       <ConnectionBanner />
       <main
         key={pathname}
-        className="fade-up mx-auto w-full max-w-screen-xl flex-1 px-4 pb-12 sm:px-6"
+        className="page-enter mx-auto w-full max-w-screen-xl flex-1 px-4 pb-12 sm:px-6"
       >
         <ErrorBoundary>
           <Suspense

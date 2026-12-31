@@ -11,6 +11,26 @@ import "./index.css";
 // 应用成功启动:清除 index.html 自愈脚本的一次性 reload 标记
 sessionStorage.removeItem("lt-recovered");
 
+type NavigatorWithUAData = Navigator & {
+  userAgentData?: { brands?: { brand: string }[] };
+};
+
+// 液态玻璃的 SVG 折射仅在 Chromium 且用户未要求降低透明度时启用。
+// CSS 的 backdrop-filter: url(#lg-lens) 属于渐进增强，不支持时保留普通毛玻璃。
+const uaData = (navigator as NavigatorWithUAData).userAgentData;
+const isChromium = uaData?.brands?.length
+  ? uaData.brands.some((brand) => /Chromium|Google Chrome|Microsoft Edge/i.test(brand.brand))
+  : /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent);
+const reducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
+const syncRefraction = () => {
+  document.documentElement.classList.toggle(
+    "lg-refract-ready",
+    isChromium && !reducedTransparency.matches,
+  );
+};
+syncRefraction();
+reducedTransparency.addEventListener?.("change", syncRefraction);
+
 // 防御性清理:此前部署的其他前端(PWA 主题)可能注册过 Service Worker,
 // 残留的 SW 会继续拦截导航并返回已失效的缓存资产,导致白屏
 if ("serviceWorker" in navigator) {

@@ -9,7 +9,13 @@ import {
   MemoryStick,
   Repeat,
 } from "lucide-react";
-import { memo, type ReactNode, useMemo } from "react";
+import {
+  memo,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useMemo,
+} from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -60,6 +66,26 @@ export const ServerCard = memo(function ServerCard({
 }: ServerCardProps) {
   const { t, lang } = useI18n();
   const showTransfer = window.ShowNetTransfer !== false;
+
+  // 液态玻璃高光跟随指针：像素坐标用于光斑位置，归一化坐标用于折射偏移。
+  const handlePointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const target = event.currentTarget;
+    const rect = target.getBoundingClientRect();
+    const x = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
+    const y = Math.min(Math.max(event.clientY - rect.top, 0), rect.height);
+    target.style.setProperty("--lg-x", `${x.toFixed(1)}px`);
+    target.style.setProperty("--lg-y", `${y.toFixed(1)}px`);
+    target.style.setProperty("--lg-nx", ((x / rect.width) * 2 - 1).toFixed(3));
+    target.style.setProperty("--lg-ny", ((y / rect.height) * 2 - 1).toFixed(3));
+  }, []);
+
+  const resetPointerGlow = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const target = event.currentTarget;
+    target.style.removeProperty("--lg-x");
+    target.style.removeProperty("--lg-y");
+    target.style.removeProperty("--lg-nx");
+    target.style.removeProperty("--lg-ny");
+  }, []);
 
   const note = useMemo(() => parsePublicNote(server.public_note), [server.public_note]);
   const billing = note?.billingDataMod;
@@ -115,11 +141,13 @@ export const ServerCard = memo(function ServerCard({
   return (
     <Link
       to={`/server/${server.id}`}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointerGlow}
+      onPointerCancel={resetPointerGlow}
       className={cn(
-        "card card-hover group flex flex-col gap-3.5 p-4 opacity-55 hover:opacity-100",
+        "liquid-glass liquid-card group flex flex-col gap-3.5 p-4",
         animateIn && "fade-up",
-        // 离线:整体降饱和,内容区淡化但标题保留对比度
-        !online && "saturate-50 [&_.dim-offline]:opacity-55",
+        !online && "is-offline",
       )}
       style={animateIn ? { animationDelay: `${Math.min(index, 16) * 30}ms` } : undefined}
     >
