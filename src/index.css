@@ -649,7 +649,7 @@ body {
 }
 body {
   background-color: var(--lt-bg);
-  background-image: url(/lotus-bg.jpg);
+  background-image: url(/lotus-bg.webp);
   background-position: 50%;
   background-repeat: no-repeat;
   background-size: cover;

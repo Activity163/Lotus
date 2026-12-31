@@ -29,18 +29,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      // 使用默认带内容 hash 的文件名（assets/[name]-[hash]）：
+      // index.html 由后端以 no-store 返回且 304 协商已正常，更新后入口引用新 hash 资源，不会新旧混搭。
       chunkSizeWarningLimit: 1200,
-      rollupOptions: {
-        output: {
-          // 固定文件名(不带 hash):nezha 后端 serve 静态文件不带
-          // Cache-Control,index.html 会被浏览器启发式缓存;主题更新后
-          // 旧 index.html 引用带旧 hash 的 JS 会 404 白屏。固定文件名让
-          // 新旧 index.html 永远指向存在的文件,更新靠 Last-Modified 协商
-          entryFileNames: "assets/[name].js",
-          chunkFileNames: "assets/[name].js",
-          assetFileNames: "assets/[name][extname]",
-        },
-      },
     },
   };
 });
